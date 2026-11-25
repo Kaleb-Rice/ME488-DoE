@@ -35,13 +35,19 @@ alcohol_data <- data.frame(Chemist = factor(rep(1:4, each = 3)),Methyl_Alcohol =
 knitr::kable(alcohol_data, format = "pipe", align = 'c')
 ```
 
-**(a)** Do chemists differ significantly? Use $\alpha=0.05$
+**(a)** Do the chemists data differ significantly? Use $\alpha=0.05$
 
 **(b)** Analyze the residuals from this experiment.
 
 ### **Solution:**
 
 **Part (a)**
+
+The question of whether there is a significant difference between each chemists observations can be modeled by the null hypothesis that all the chemists data are equal to one another.
+
+$$H_0:\mu_1=\mu_2=\mu_3=\mu_4$$
+
+It follows that the alternative hypothesis is that not all $\mu$ are equal. In order to test whether the null hypothesis, I perform a one-way analysis of variance:
 
 ```{r}
 # Important data from problem statement
@@ -51,15 +57,42 @@ alcohol_data <- data.frame(Chemist = factor(rep(1:4, each = 3)),Methyl_Alcohol =
   84.72, 84.48, 85.16,  # Chemist 3
   84.20, 84.10, 84.55   # Chemist 4
 ))
+
+p26Model <- aov(Methyl_Alcohol ~ Chemist, data=alcohol_data)
+summary(p26Model)
 ```
+
+$p=0.0813$ which is greater than our significance level of $\alpha=0.05$, so there is not sufficient basis to reject the null hypothesis. There is no significant difference in each chemists findings.
 
 **Part (b)**
 
+```{r}
+#| eval: false
+qqnorm(resid(p26Model))
+qqline(resid(p26Model))
+plot(x=predict(p26Model), y=resid(p26Model),
+     main='Predicted vs. Residual')
+plot(resid(p26Model),
+     main='Residual vs. Run Order')
+```
+
+```{r}
+#| echo: false
+qqnorm(resid(p26Model))
+qqline(resid(p26Model))
+plot(x=predict(p26Model), y=resid(p26Model),
+     main='Predicted vs. Residual')
+plot(resid(p26Model),
+     main='Residual vs. Run Order')
+```
+
+The residuals follow a normal distribution as indicated by the Q-Q plot. When plotting predicted values versus residual values, and residuals versus the run order, each plot seems randomly distributed with no trends that would suggest a skewed data set or model innacuracy. The residuals suggest that the data can be trusted.
+
 ### **Problem 3.26 Conclusion:**
 
-**(a)**
+**(a)** There is no significant difference in each chemists findings.
 
-**(b)**
+**(b)** The residuals suggest that the data can be trusted.
 
 {{< pagebreak >}}
 
@@ -104,13 +137,39 @@ battery_data <- data.frame(
     108, 100, 96, 98, 100   # Brand 3
   )
 )
+
+p27Model <- aov(Weeks ~ Brand, data=battery_data)
+summary(p27Model)
+```
+
+```{r}
+TukeyHSD(p27Model, conf.level = 0.99)
+```
+
+```{r}
+MSE <- sigma(p27Model)^2   
+df  <- df.residual(p27Model)
+n   <- 4
+LSD <- qt(0.99, df = df) * sqrt(2 * MSE / n)  # Calculate LSD at alpha = 0.05
+LSD
 ```
 
 **Part (b)**
 
 **Part (c)**
 
+```{r}
+brand2Data <- battery_data$Weeks[battery_data$Brand == "Brand 2"]
+t.test(brand2Data)
+```
+
 **Part (d)**
+
+```{r}
+brand3Data <- battery_data$Weeks[battery_data$Brand == "Brand 3"]
+t.test(brand3Data)
+sd(brand3Data)
+```
 
 ### **Problem 3.27 Conclusion:**
 
@@ -122,6 +181,8 @@ battery_data <- data.frame(
 
 **(d)**
 
+{{< pagebreak >}}
+
 ## Problem 3.40
 
 ### **Problem Statement:**
@@ -131,6 +192,8 @@ Use Bartlett's test to determine if the assumption of equal variances is satisfi
 ### **Solution:**
 
 ### **Problem 3.40 Conclusion:**
+
+{{< pagebreak >}}
 
 ## Problem 3.41
 
