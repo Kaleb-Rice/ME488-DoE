@@ -127,6 +127,8 @@ knitr::kable(battery_data, format = "pipe", align = 'c')
 
 **Part (a)**
 
+First I check if there is significant variance across all brands by using a one-way analysis of variance:
+
 ```{r}
 # Important data from problem statement
 battery_data <- data.frame(
@@ -142,9 +144,37 @@ p27Model <- aov(Weeks ~ Brand, data=battery_data)
 summary(p27Model)
 ```
 
+$p=6.14E^{-06}$ indicates with great certainty that there is significant variance across all brands in the data set.
+
+**Part (b)**
+
+```{r}
+#| eval: false
+qqnorm(resid(p27Model))
+qqline(resid(p27Model))
+plot(resid(p27Model),
+     main='Residual vs. Run Order')
+```
+
+```{r}
+#| echo: false
+qqnorm(resid(p27Model))
+qqline(resid(p27Model))
+plot(resid(p27Model),
+     main='Residual vs. Run Order')
+```
+
+**Part (c)**
+
+In part (a) I demonstrated that there is a significant variance in the battery life across all the different brands. I will now use the Tukey Honest Significant Differences function to test the mean of each brand individually for whether the brands are significantly different than each other on an individual basis.
+
 ```{r}
 TukeyHSD(p27Model, conf.level = 0.99)
 ```
+
+The interpretation of the Tukey test is that Battery Brand 2 has a significantly different battery life than Brand 1 and Brand 3, while Brand 1 and Brand 3 perform similarly. This conclusion is indicated by the p-values, which are much lower than $\alpha=0.01$ when comparing Brand 2 to each other brand.
+
+Fisher LSD test:
 
 ```{r}
 MSE <- sigma(p27Model)^2   
@@ -154,16 +184,12 @@ LSD <- qt(0.99, df = df) * sqrt(2 * MSE / n)  # Calculate LSD at alpha = 0.05
 LSD
 ```
 
-**Part (b)**
-
-**Part (c)**
+**Part (d)**
 
 ```{r}
 brand2Data <- battery_data$Weeks[battery_data$Brand == "Brand 2"]
 t.test(brand2Data)
 ```
-
-**Part (d)**
 
 ```{r}
 brand3Data <- battery_data$Weeks[battery_data$Brand == "Brand 3"]
