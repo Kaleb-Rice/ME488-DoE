@@ -86,13 +86,13 @@ plot(resid(p26Model),
      main='Residual vs. Run Order')
 ```
 
-The residuals follow a normal distribution as indicated by the Q-Q plot. When plotting predicted values versus residual values, and residuals versus the run order, each plot seems randomly distributed with no trends that would suggest a skewed data set or model innacuracy. The residuals suggest that the data can be trusted.
+The residuals follow a normal distribution as indicated by the Q-Q plot. When plotting predicted values versus residual values, and residuals versus the run order, each plot seems randomly distributed with no trends that would suggest a skewed data set or model inaccuracy. The residuals suggest that the data can be trusted.
 
 ### **Problem 3.26 Conclusion:**
 
 **(a)** There is no significant difference in each chemists findings.
 
-**(b)** The residuals suggest that the data can be trusted.
+**(b)** The residuals suggest that the data can be trusted.
 
 {{< pagebreak >}}
 
@@ -164,48 +164,70 @@ plot(resid(p27Model),
      main='Residual vs. Run Order')
 ```
 
+The residuals follow a normal distribution as indicated by the Q-Q plot. When plotting the residuals versus the run order, the plot seems randomly distributed with no trends that would suggest a skewed data set or model inaccuracy. The residuals suggest that the data can be trusted.
+
 **Part (c)**
 
-In part (a) I demonstrated that there is a significant variance in the battery life across all the different brands. I will now use the Tukey Honest Significant Differences function to test the mean of each brand individually for whether the brands are significantly different than each other on an individual basis.
+In part (a) I demonstrated that there is a significant variance in the battery life across all the different brands. In order to test the specific differences between the brands, I will construct a 95% confidence interval estimate on the mean life of battery brand 2. And then I will construct a 99% confidence interval estimate on the mean difference between the lives of battery brands 2 and 3.
 
 ```{r}
+# Brand 2 mean
+mean2 <- mean(battery_data$Weeks[battery_data$Brand == "Brand 2"])
+mean2
+
+# Use emmeans to calculate the 95% confidence interval because I am lazy
+library(emmeans)
+emmodel <- emmeans(p27Model, ~ Brand)
+confint(emmodel, level = 0.95)
+```
+
+The calculated mean battery life of Brand 2 is 79.4 weeks, and there is 95% that the true mean is between 75.6 and 83.2 weeks.
+
+For the 99% confidence comparison between Brand 2 and 3, I will use the Tukey Honest Significant Differences function to test the mean of each brand individually for whether the brands are significantly different than each other on an individual basis. I will compare this data to Fisher's Least Significant Difference test.
+
+```{r}
+# Model statistics
+MSE <- sigma(p27Model)^2
+df <- df.residual(p27Model)
+n <- 5
+
+# Tukey HSD test
 TukeyHSD(p27Model, conf.level = 0.99)
+
+# Fisher LSD test
+LSD <- qt(0.995, df = df) * sqrt(2 * MSE / n)  # Calculate LSD at alpha = 0.01
+LSD
 ```
 
 The interpretation of the Tukey test is that Battery Brand 2 has a significantly different battery life than Brand 1 and Brand 3, while Brand 1 and Brand 3 perform similarly. This conclusion is indicated by the p-values, which are much lower than $\alpha=0.01$ when comparing Brand 2 to each other brand.
 
-Fisher LSD test:
-
-```{r}
-MSE <- sigma(p27Model)^2   
-df  <- df.residual(p27Model)
-n   <- 4
-LSD <- qt(0.99, df = df) * sqrt(2 * MSE / n)  # Calculate LSD at alpha = 0.05
-LSD
-```
+The least significant difference is 7.6 weeks, and the difference between the mean of Brand 2 and Brand 3 is 21 weeks, so there is a significant difference between the two brands.
 
 **Part (d)**
 
-```{r}
-brand2Data <- battery_data$Weeks[battery_data$Brand == "Brand 2"]
-t.test(brand2Data)
-```
+I would pick the batteries from Brand 3 since they have the highest average battery life at 100.4 weeks.
 
 ```{r}
-brand3Data <- battery_data$Weeks[battery_data$Brand == "Brand 3"]
-t.test(brand3Data)
-sd(brand3Data)
+# Calculate pooled standard deviation
+MSE <- sigma(p27Model)^2
+SD <- sqrt(MSE)
+
+# Calculate probability of failure before 85 weeks
+replacement_prob <- pnorm(85, mean=100.4, sd=SD) * 100
+replacement_prob
 ```
+
+If the company will replace batteries if they fail before 85 weeks, they can reasonably expect to replace 0.0048% of batteries.
 
 ### **Problem 3.27 Conclusion:**
 
-**(a)**
+**(a)** $p=6.14E^{-06}$ indicates with great certainty that there is significant variance across all brands in the data set.
 
-**(b)**
+**(b)** The residuals suggest that the data can be trusted.
 
-**(c)**
+**(c)** The calculated mean battery life of Brand 2 is 79.4 weeks, and there is 95% that the true mean is between 75.6 and 83.2 weeks. The interpretation of the Tukey test is that Battery Brand 2 has a significantly different battery life than Brand 1 and Brand 3. The least significant difference is 7.6 weeks, and the difference between the mean of Brand 2 and Brand 3 is 21 weeks, so there is a significant difference between the two brands.
 
-**(d)**
+**(d)** I would pick Brand 3's batteries, they can reasonably expect to replace 0.0048% of batteries.
 
 {{< pagebreak >}}
 
